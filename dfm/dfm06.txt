@@ -119,6 +119,18 @@ Ausnahme: erste DFM-09-Versionen senden wie DFM-06
 PS-15  hat Kanaele 0..7 (Polaritaet wie DFM-06)
 
 
+PTU packets every x frames (9 frames in 2 seconds, frame=PTU+GPS1+GPS2)
+        |  SN | 0 | 1 |  2 |  3 | 4  ...
+--------+-----+---+---+----+----+-------
+DFM-06  | 0x6 | 3 | 3 | 15 | 15 | 15 ... => 0,1,x      x=2..6
+DFM-09  | 0xA | 4 | 4 |  4 | 32 | 32 ... => 0,1,2,x    x=3..A
+DFM-17  | 0xB | 4 | 4 |  4 | 36 | 36 ... => 0,1,2,x    x=3..B
+DFM-17  | 0xC | 4 | 4 |  4 | 40 | 40 ... => 0,1,2,x    x=3..C
+DFM-09P | 0xC | 5 | 5 |  5 |  5 | 45 ... => 0,1,2,3,x  x=4..C
+DFM-17P | 0xD | 5 | 5 |  5 |  5 | 50 ... => 0,1,2,3,x  x=4..D
+(SN is highest packet number)
+
+
 
 alter Quellcode (Codierung, Telemetrie):
 https://www.amateurfunk.uni-kl.de/projekte-aktivitaeten/decoder-wettersonden/
