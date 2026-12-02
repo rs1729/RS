@@ -2390,6 +2390,17 @@ static int print_position(gpx_t *gpx, int ec) {
                             ver_jsn = VER_JSN_STR;
                         #endif
                         if (ver_jsn && *ver_jsn != '\0') fprintf(stdout, ", \"version\": \"%s\"", ver_jsn);
+
+                        // raw frame
+                        if (gpx->option.jsn & 2) {
+                            int _j;
+                            fprintf(stdout, ", \"rawfrm\": \"");
+                            for (_j = 0; _j < flen; _j++) {
+                                fprintf(stdout, "%02x", gpx->frame[_j]);
+                            }
+                            fprintf(stdout, "\"");
+                        }
+
                         fprintf(stdout, " }\n");
                         fprintf(stdout, "\n");
                     }
@@ -2702,7 +2713,7 @@ int main(int argc, char *argv[]) {
             option_min = 1;
         }
         else if   (strcmp(*argv, "--json") == 0) {
-            gpx.option.jsn = 1;
+            gpx.option.jsn |= 1;
             gpx.option.ecc = 2;
             gpx.option.crc = 1;
         }
@@ -2715,6 +2726,11 @@ int main(int argc, char *argv[]) {
         }
         else if   (strcmp(*argv, "--jsnsubfrm1") == 0) { gpx.option.cal = 1; }  // json cal/conf
         else if   (strcmp(*argv, "--jsnsubfrm2") == 0) { gpx.option.cal = 2; }  // json cal/conf
+        else if   (strcmp(*argv, "--json_raw") == 0) {
+            gpx.option.jsn |= 2;
+            gpx.option.ecc = 2;
+            gpx.option.crc = 1;
+        }
         else if   (strcmp(*argv, "--rawhex") == 0) { rawhex = 2; }  // raw hex input
         else if   (strcmp(*argv, "--xorhex") == 0) { rawhex = 2; xorhex = 1; }  // raw xor input
         else if (strcmp(*argv, "-") == 0) {
@@ -2768,7 +2784,7 @@ int main(int argc, char *argv[]) {
 
     gpx.calconf_subfrm = gpx.frame+pos_CalData;
     if (gpx.option.cal) {
-        gpx.option.jsn = 1;
+        gpx.option.jsn |= 1;
         gpx.option.ecc = 2;
         gpx.option.crc = 1;
     }
