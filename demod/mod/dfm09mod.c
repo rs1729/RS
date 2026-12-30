@@ -1050,7 +1050,7 @@ static int dat_out(gpx_t *gpx, ui8_t *dat_bits, int ec) {
         if (mode > 1 && mode < 5) gpx->posmode = mode;
         else gpx->posmode = -1;//2
         frnr = bits2val(dat_bits+24, 8);
-        if (frnr > 0 || mode == 2) {
+        if (frnr > 0 || (mode >= 2 && mode <= 4)) {
             gpx->frnr = frnr;
             gpx->pck0 = 1;
         }
