@@ -150,6 +150,7 @@ typedef struct {
     ui16_t conf_kt; // kill timer (sec)
     ui16_t conf_bt; // burst timer (sec)
     ui16_t conf_cd; // kill countdown (sec) (kt or bt)
+    int frnr_lastcd;
     ui8_t  conf_bk; // burst kill
     char rstyp[10]; // RS41-SG, RS41-SGP, RS41-SGPE
     char rstmp[10]; // RS41-SG, RS41-SGP, RS41-SGPE
@@ -481,6 +482,7 @@ static int get_SondeID(gpx_t *gpx, int crc, int ofs) {
             gpx->conf_bt = 0;
             gpx->conf_bk = 0;
             gpx->conf_cd = -1;
+            gpx->frnr_lastcd = -1;
             gpx->conf_kt = -1;
             // don't reset gpx->frame[] !
             gpx->jahr = 0; gpx->monat = 0; gpx->tag = 0;
@@ -1620,6 +1622,7 @@ static int get_Calconf(gpx_t *gpx, int out, int ofs) {
                     (gpx->option.vbs == 3  ||  gpx->option.vbs && (gpx->conf_bk || gpx->conf_kt != 0xFFFF))
                ) fprintf(stdout, ": cd %.1fmin ", cd/60.0);
             gpx->conf_cd = cd;  // (short/i16_t) ?
+            gpx->frnr_lastcd = gpx->frnr;
         }
 
         if (calfr == 0x21) {  // ... eventuell noch 2 bytes in 0x22
@@ -2305,9 +2308,14 @@ static int print_position(gpx_t *gpx, int ec) {
                     if ( !err && ((!err1 && !err3) || !err13 || encrypted) ) { // frame-nb/id && gps-time && gps-position  (crc-)ok; 3 CRCs, RS not needed
                         // eigentlich GPS, d.h. UTC = GPS - 18sec (ab 1.1.2017)
                         char *ver_jsn = NULL;
+                        ui16_t cd_timer = gpx->conf_cd;
+                        if (cd_timer < 0xFFFF && gpx->frnr_lastcd > 0) {
+                            int elapsed = gpx->frnr - gpx->frnr_lastcd;
+                            if (elapsed <= cd_timer) cd_timer -= elapsed;
+                        }
                         fprintf(stdout, "{ \"type\": \"%s\"", "RS41");
                         fprintf(stdout, ", \"frame\": %d, \"id\": \"%s\", \"datetime\": \"%04d-%02d-%02dT%02d:%02d:%06.3fZ\", \"lat\": %.5f, \"lon\": %.5f, \"alt\": %.5f, \"vel_h\": %.5f, \"heading\": %.5f, \"vel_v\": %.5f, \"sats\": %d, \"bt\": %d, \"batt\": %.2f",
-                                       gpx->frnr, gpx->id, gpx->jahr, gpx->monat, gpx->tag, gpx->std, gpx->min, gpx->sek, gpx->lat, gpx->lon, gpx->alt, gpx->vH, gpx->vD, gpx->vV, gpx->numSV, gpx->conf_cd, gpx->batt );
+                                       gpx->frnr, gpx->id, gpx->jahr, gpx->monat, gpx->tag, gpx->std, gpx->min, gpx->sek, gpx->lat, gpx->lon, gpx->alt, gpx->vH, gpx->vD, gpx->vV, gpx->numSV, cd_timer, gpx->batt );
                         if (gpx->option.ptu && !err0) {
                             float _RH = gpx->RH;
                             if (gpx->option.ptu == 2) _RH = gpx->RH2;
